@@ -1,0 +1,36 @@
+﻿@model List<POE_Part_3.Models.Claim>
+
+<h2>Pending Claims for Review</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Lecturer ID</th>
+            <th>Hours Worked</th>
+            <th>Hourly Rate</th>
+            <th>Notes</th>
+            <th>Submitted Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var claim in Model)
+        {
+            <tr>
+                <td>@claim.LecturerId</td>
+                <td>@claim.HoursWorked</td>
+                <td>@claim.HourlyRate</td>
+                <td>@claim.Notes</td>
+                <td>@claim.SubmittedDate.ToShortDateString()</td>
+                <td>
+                    <form method="post" asp-action="Approve" asp-route-id="@claim.Id" style="display:inline">
+                        <button type="submit">Approve</button>
+                    </form>
+                    <form method="post" asp-action="Reject" asp-route-id="@claim.Id" style="display:inline">
+                        <button type="submit">Reject</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

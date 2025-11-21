@@ -1,0 +1,75 @@
+﻿@model POE_Part_3.Models.Claim
+@{
+    ViewData["Title"] = "Submit Claim";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4>Submit Lecturer Claim</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="SubmitClaim" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label">Hours Worked</label>
+                    <input asp-for="HoursWorked" id="hoursWorked" class="form-control" type="number" min="1" max="200" required />
+                    <span asp-validation-for="HoursWorked" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Hourly Rate</label>
+                    <input asp-for="HourlyRate" id="hourlyRate" class="form-control" type="number" min="100" max="1000" step="0.01" required />
+                    <span asp-validation-for="HourlyRate" class="text-danger"></span>
+                </div>
+
+                <!-- Total Amount (auto-calculated) -->
+                <div class="mb-3">
+                    <label class="form-label">Total Amount</label>
+                    <input id="totalAmount" class="form-control" type="text" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Notes (Optional)</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Upload Supporting Document (PDF, DOCX, XLSX)</label>
+                    <input type="file" name="document" class="form-control" />
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="text-danger">
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <p>@error.ErrorMessage</p>
+                        }
+                    </div>
+                }
+
+                <button type="submit" class="btn btn-success">Submit Claim</button>
+                <a asp-action="MyClaims" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function calculateTotal() {
+            const hours = parseFloat(document.getElementById("hoursWorked").value) || 0;
+            const rate = parseFloat(document.getElementById("hourlyRate").value) || 0;
+            const total = hours * rate;
+            document.getElementById("totalAmount").value = "R " + total.toFixed(2);
+        }
+
+        document.getElementById("hoursWorked").addEventListener("input", calculateTotal);
+        document.getElementById("hourlyRate").addEventListener("input", calculateTotal);
+
+        // Initialize on page load
+        calculateTotal();
+    </script>
+}

@@ -1,0 +1,86 @@
+﻿@model List<POE_Part_3.Models.Claim>
+
+@{
+    ViewData["Title"] = "My Claims";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">My Claims</h2>
+
+    <!-- ✅ Success Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- ✅ No Claims Message -->
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">You haven’t submitted any claims yet.</div>
+    }
+    else
+    {
+        <table class="table table-striped table-bordered align-middle shadow-sm">
+            <thead class="table-primary">
+                <tr>
+                    <th>Hours Worked</th>
+                    <th>Hourly Rate</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                    <th>Submitted Date</th>
+                    <th>Documents</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var claim in Model)
+                {
+                    <tr>
+                        <td>@claim.HoursWorked</td>
+                        <td>R @claim.HourlyRate</td>
+                        <td>R @(claim.HoursWorked* claim.HourlyRate)</td>
+
+                        <!-- ✅ Color-coded Status -->
+                        <td>
+                            <span class="badge
+                                                @(claim.Status == POE_Part_3.Models.ClaimStatus.Pending ? "bg-warning text-dark" :
+                                                                                                      claim.Status == POE_Part_3.Models.ClaimStatus.Approved ? "bg-success" :
+                                                                                                      "bg-danger")">
+                        @claim.Status
+                    </span>
+                </td>
+
+                        <td>@claim.SubmittedDate.ToShortDateString()</td>
+
+                        <!-- ✅ Uploaded Documents -->
+                        <td>
+                    @if (claim.Documents != null && claim.Documents.Any())
+                            {
+                                foreach (var doc in claim.Documents)
+                                {
+                                    <a href="@doc.FilePath" target="_blank" class="d-block">
+                                        📄 @doc.FileName
+                                    </a>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">No document</span>
+                            }
+                        </td>
+
+                        <!-- ✅ Details Link -->
+                        <td>
+                            <a asp-action="Details" asp-route-id="@claim.Id" class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
